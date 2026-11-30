@@ -6,9 +6,13 @@
   --wine:#702d3d;
   --muted:#62685d;
   --line:#d8d7cb;
-  --serif:'Playfair Display',Georgia,serif;
-  --sans:'DM Sans',Arial,sans-serif;
+  --serif:Georgia,'Times New Roman',serif;
+  --sans:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --gutter:clamp(20px,5vw,88px);
+}
+:root:lang(ko) {
+  --sans:system-ui,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;
+  --serif:var(--sans);
 }
 * {
   box-sizing:border-box;
@@ -299,14 +303,16 @@ h3 {
   overflow:hidden;
   background:#293023;
 }
-.hero>img {
+.hero-image {
   position:absolute;
   inset:0;
+  z-index:-2;
+}
+.hero-image img {
   width:100%;
   height:100%;
   object-fit:cover;
   object-position:center;
-  z-index:-2;
 }
 .hero:after {
   content:'';
@@ -1321,7 +1327,7 @@ html[lang=ko] h1 {
     min-height:620px;
     height:680px;
   }
-  .hero>img {
+  .hero-image img {
     object-position:62% center;
   }
   .hero-copy {
@@ -1458,7 +1464,7 @@ html[lang=ko] h1 {
     max-height:800px;
     align-items:start;
   }
-  .hero>img {
+  .hero-image img {
     object-position:67% center;
   }
   .hero:after {

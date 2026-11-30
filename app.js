@@ -498,7 +498,12 @@ const findItem = id => allItems.find(item => item.id === id);
 const packSizes = {sauce:'90g', honey:'100g', salt:'60g', pasta:'500g', taralli:'250g', balsamic:'100ml', cruschi:'25g'};
 const won = value => '₩' + value.toLocaleString('ko-KR');
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-let lang = storage.get('veroLang') === 'ko' ? 'ko' : 'en';
+function languageFromUrl() {
+  if (!location.search) return null;
+  const requested = new URLSearchParams(location.search).get('lang');
+  return requested === 'ko' || requested === 'en' ? requested : null;
+}
+let lang = languageFromUrl() ?? (storage.get('veroLang') === 'ko' ? 'ko' : 'en');
 let filter = 'all';
 let sort = 'curated';
 let detailId = null;
@@ -777,7 +782,16 @@ document.addEventListener('click', event => {
   if (filterButton) { filter = filterButton.dataset.filter; renderProducts(); }
 });
 $('sortSelect').addEventListener('change', event => { sort = event.target.value; renderProducts(); });
-$('langBtn').addEventListener('click', () => { lang = lang === 'en' ? 'ko' : 'en'; storage.set('veroLang', lang); translate(); });
+$('langBtn').addEventListener('click', () => {
+  lang = lang === 'en' ? 'ko' : 'en';
+  storage.set('veroLang', lang);
+  if (location.href) {
+    const url = new URL(location.href);
+    url.searchParams.set('lang', lang);
+    history.replaceState(history.state, '', url);
+  }
+  translate();
+});
 $('cartBtn').addEventListener('click', () => { if (activeShoppingId === 'checkoutDialog') editingBag = true; openDialog('cartDialog'); $('bagTitle').focus(); });
 if ($('quickBag')) $('quickBag').addEventListener('click', () => { openDialog('cartDialog'); $('bagTitle').focus(); });
 $('checkoutBtn').addEventListener('click', () => {
@@ -816,6 +830,11 @@ document.querySelectorAll('dialog').forEach(dialog => {
 });
 if (typeof window !== 'undefined') {
   window.addEventListener('popstate', () => {
+    const requested = languageFromUrl();
+    if (requested && requested !== lang) {
+      lang = requested;
+      translate();
+    }
     const route = location.hash;
     if (!activeShoppingId) { if (route.startsWith('#shop-')) shoppingRoute(null, true); return; }
     if (!$('success').hidden && route !== '#shop-complete') { exitShopping(false); shoppingRoute(null, true); return; }

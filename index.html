@@ -15,12 +15,9 @@
   <meta name="twitter:title" content="Vero Seoul — Italian gourmet concept | Partner preview">
   <meta name="twitter:description" content="Explore Vero Seoul, an Italian gourmet concept for Korea: seven pantry products and three gift boxes. Partner preview only; no real purchases.">
   <title>Vero Seoul — Italian gourmet concept | Partner preview</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23243126'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-family='Georgia' font-size='46' fill='%23f3eee3'%3EV%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261023">
-  <script src="app.js?v=20261023" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261130">
+  <script src="app.js?v=20261130" defer></script>
 </head>
 <body>
   <a id="skipLink" class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -38,7 +35,11 @@
   </header>
   <main id="main" tabindex="-1">
     <section class="hero" id="top" aria-labelledby="heroTitle">
-      <img src="assets/hero.webp" width="1400" height="788" fetchpriority="high" alt="Illustrative Italian pantry collection with pasta, truffle and a gift box on a stone table" data-i18n-alt="heroAlt">
+      <picture class="hero-image">
+        <source media="(max-width: 540px)" srcset="assets/hero-mobile-400.webp 400w, assets/hero-mobile-642.webp 642w" sizes="100vw" width="642" height="788">
+        <source media="(max-width: 1050px)" srcset="assets/hero-tablet.webp 1050w, assets/hero.webp 1400w" sizes="1050px" width="1400" height="788">
+        <img src="assets/hero.webp" width="1400" height="788" fetchpriority="high" alt="Illustrative Italian pantry collection with pasta, truffle and a gift box on a stone table" data-i18n-alt="heroAlt">
+      </picture>
       <div class="hero-copy"><p class="eyebrow" data-i18n="heroEyebrow">A little Italy. A slower evening.</p><h1 id="heroTitle" data-i18n="heroTitle">Italian pantry.<br>Ready to share.</h1><p class="hero-text" data-i18n="heroText">Choose from three Italian gift-box concepts for Seoul. Compare exactly what is inside, then try the delivery journey.</p><div class="hero-actions"><a class="button cream" href="#boxes"><span data-i18n="heroCta">Compare the boxes</span><span aria-hidden="true">↗</span></a><a class="hero-secondary" href="#pantry" data-i18n="heroSecondary">Explore the pantry</a></div></div>
       <div class="hero-foot"><span data-i18n="heroNote">Collection No. 01 / The Italian evening</span><span aria-hidden="true">ITALIA · SEOUL</span></div>
     </section>
