@@ -830,10 +830,13 @@ document.querySelectorAll('dialog').forEach(dialog => {
 });
 if (typeof window !== 'undefined') {
   window.addEventListener('popstate', () => {
-    const requested = languageFromUrl();
-    if (requested && requested !== lang) {
-      lang = requested;
-      translate();
+    // Language is a session preference, not a checkout history step.
+    if (location.href) {
+      const url = new URL(location.href);
+      if (url.searchParams.get('lang') !== lang) {
+        url.searchParams.set('lang', lang);
+        history.replaceState(history.state, '', url);
+      }
     }
     const route = location.hash;
     if (!activeShoppingId) { if (route.startsWith('#shop-')) shoppingRoute(null, true); return; }
