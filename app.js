@@ -258,7 +258,7 @@ const copy = {
     "postcodeLabel": "Postal code",
     "postcodeHint": "Enter the 5-digit Korean postal code for the address.",
     "districtLabel": "District (gu)",
-    "districtHint": "For example: Gangbuk-gu / 강북구.",
+    "districtHint": "Suggested areas are for concept evaluation only; delivery is not confirmed.",
     "streetLabel": "Street address and building number",
     "streetHint": "Use the road-name address, e.g. 123 Example-ro. Korean or Latin characters are accepted.",
     "unitLabel": "Apartment, building or floor (optional)",
@@ -284,7 +284,7 @@ const copy = {
     "phoneError": "Enter a phone number containing 8–15 digits; +, spaces, hyphens and parentheses are allowed.",
     "orderEmailError": "Enter a valid email address, such as demo@example.com.",
     "postcodeError": "Enter a 5-digit postal code.",
-    "districtError": "Enter the district, such as Gangbuk-gu.",
+    "districtError": "Select a Seoul district.",
     "streetError": "Enter the street name and building number.",
     "lengthError": "This entry is too long. Please shorten it.",
     "howEyebrow": "A clear path",
@@ -430,7 +430,7 @@ const copy = {
     "postcodeLabel": "우편번호",
     "postcodeHint": "해당 주소의 5자리 우편번호를 입력해 주세요.",
     "districtLabel": "구",
-    "districtHint": "예: 강북구 / Gangbuk-gu.",
+    "districtHint": "추천 지역은 시범 운영 검토용이며 실제 배송 가능 여부는 확정되지 않았습니다.",
     "streetLabel": "도로명 주소 및 건물번호",
     "streetHint": "도로명과 건물번호를 입력해 주세요. 한글 또는 영문으로 입력할 수 있습니다.",
     "unitLabel": "동, 호수 또는 층 (선택)",
@@ -456,7 +456,7 @@ const copy = {
     "phoneError": "숫자 8~15자리의 전화번호를 입력해 주세요. +, 공백, 하이픈, 괄호를 사용할 수 있습니다.",
     "orderEmailError": "올바른 이메일 주소를 입력해 주세요. 예: demo@example.com.",
     "postcodeError": "5자리 우편번호를 입력해 주세요.",
-    "districtError": "강북구와 같이 구 이름을 입력해 주세요.",
+    "districtError": "서울의 자치구를 선택해 주세요.",
     "streetError": "도로명과 건물번호를 입력해 주세요.",
     "lengthError": "입력한 내용이 너무 깁니다. 짧게 입력해 주세요.",
     "howEyebrow": "간단한 이용 방법",
@@ -618,6 +618,10 @@ function renderOrder() {
 }
 
 function translate() {
+  document.querySelectorAll("#district [data-en]").forEach(element => {
+    if (element.tagName === "OPTGROUP") element.label = element.dataset[lang];
+    else element.textContent = element.dataset[lang];
+  });
   const meta = pageMetadata[lang];
   document.documentElement.lang = lang;
   document.title = meta.title;
@@ -663,7 +667,7 @@ function validateShipping(values) {
   if (!/^[+()\d\s.-]+$/.test(values.phone || '') || digits.length < 8 || digits.length > 15) errors.phone = 'phoneError';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.orderEmail || '')) errors.orderEmail = 'orderEmailError';
   if (!/^\d{5}$/.test(values.postcode || '')) errors.postcode = 'postcodeError';
-  if (!values.district || values.district.trim().length < 2) errors.district = 'districtError';
+  if (!["Gangnam-gu","Seocho-gu","Yongsan-gu","Seongdong-gu","Mapo-gu","Songpa-gu","Jongno-gu","Dobong-gu","Dongdaemun-gu","Dongjak-gu","Eunpyeong-gu","Gangbuk-gu","Gangdong-gu","Gangseo-gu","Geumcheon-gu","Guro-gu","Gwanak-gu","Gwangjin-gu","Jung-gu","Jungnang-gu","Nowon-gu","Seodaemun-gu","Seongbuk-gu","Yangcheon-gu","Yeongdeungpo-gu"].includes(values.district)) errors.district = 'districtError';
   if (!values.street || values.street.trim().length < 3) errors.street = 'streetError';
   for (const id of shippingFields) if ((values[id] || '').length > shippingLimits[id]) errors[id] = 'lengthError';
   return errors;
@@ -699,7 +703,7 @@ function setCheckoutStep(step, focus = true) {
 function renderShippingSummary() {
   if (!shippingDetails) return;
   const v = shippingDetails;
-  $('shippingSummary').innerHTML = `<strong>${escapeHTML(v.recipient)}</strong><p>${escapeHTML(v.phone)}<br>${escapeHTML(v.orderEmail)}</p><p>${escapeHTML(v.street)}${v.unit ? '<br>' + escapeHTML(v.unit) : ''}<br>${escapeHTML(v.district)}, ${t('cityValue')} ${escapeHTML(v.postcode)}<br>${t('countryValue')}</p>${v.deliveryNotes ? `<p><strong>${t('notesLabel')}</strong><br>${escapeHTML(v.deliveryNotes)}</p>` : ''}`;
+  $('shippingSummary').innerHTML = `<strong>${escapeHTML(v.recipient)}</strong><p>${escapeHTML(v.phone)}<br>${escapeHTML(v.orderEmail)}</p><p>${escapeHTML(v.street)}${v.unit ? '<br>' + escapeHTML(v.unit) : ''}<br>${escapeHTML(lang === 'ko' ? (document.querySelector(`#district option[value="${v.district}"]`)?.dataset.ko || v.district) : v.district)}, ${t('cityValue')} ${escapeHTML(v.postcode)}<br>${t('countryValue')}</p>${v.deliveryNotes ? `<p><strong>${t('notesLabel')}</strong><br>${escapeHTML(v.deliveryNotes)}</p>` : ''}`;
 }
 $('shippingForm').addEventListener('submit', event => {
   event.preventDefault();
