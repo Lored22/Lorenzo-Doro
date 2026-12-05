@@ -131,6 +131,7 @@ const boxes = [
 
 const copy = {
   "en": {
+"conciergeTitle":"Find your Italian moment.","conciergeIntro":"Choose an occasion and budget. We suggest a gift box from our concept collection.","occasionLabel":"Occasion","occasionDiscovery":"First taste","occasionDate":"Dinner for two","occasionGift":"A special gift","budgetLabel":"Maximum budget","conciergeNote":"Guided suggestions based on sample prices, not AI or confirmed availability.","conciergeMatch":"Matches your occasion and budget.","conciergeAlternative":"A smaller alternative within your budget.","conciergeEmpty":"No gift box fits this budget. Explore individual pantry products.",
     "announcement": "An Italian idea for Seoul · Partner preview",
     "navBoxes": "Gift boxes",
     "navPantry": "The pantry",
@@ -303,7 +304,7 @@ const copy = {
     "itemAdded": "Added to bag"
   },
   "ko": {
-    "announcement": "서울을 위한 이탈리안 아이디어 · 파트너 프리뷰",
+"conciergeTitle":"나만의 이탈리아 순간을 찾아보세요.","conciergeIntro":"상황과 예산을 선택하면 콘셉트 컬렉션에서 선물 세트를 추천해 드립니다.","occasionLabel":"상황","occasionDiscovery":"첫 만남, 첫 맛","occasionDate":"둘만의 저녁","occasionGift":"특별한 선물","budgetLabel":"최대 예산","conciergeNote":"예시 가격을 기준으로 한 추천이며 AI 또는 실제 재고 확인 기능은 아닙니다.","conciergeMatch":"선택한 상황과 예산에 맞는 구성입니다.","conciergeAlternative":"예산에 맞는 더 작은 구성입니다.","conciergeEmpty":"예산에 맞는 선물 세트가 없습니다. 개별 제품을 살펴보세요.",    "announcement": "서울을 위한 이탈리안 아이디어 · 파트너 프리뷰",
     "navBoxes": "기프트 박스",
     "navPantry": "팬트리",
     "navStory": "브랜드 스토리",
@@ -617,6 +618,19 @@ function renderOrder() {
   $('orderSummary').innerHTML = entries().map(({item,quantity}) => `<div class="order-line"><div><span>${escapeHTML(itemName(item))} × ${quantity}</span>${item.included ? `<small class="bundle-contents">${item.included.map(id => escapeHTML(itemName(findItem(id)))).join(' · ')}</small>` : ''}</div><strong>${won(item.price * quantity)}</strong></div>`).join('') + `<div class="subtotal"><span>${t('subtotal')}</span><strong>${won(total())}</strong></div><div class="cost-note"><span>${t('deliveryFees')}</span><span>${t('notCalculated')}</span></div><div class="cost-note"><span>${t('paymentLabel')}</span><span>${t('paymentUnavailable')}</span></div>`;
 }
 
+function recommendBox(occasion, budget) {
+  const preferred = boxes.find(box => box.id === occasion);
+  if (!preferred || !Number.isFinite(budget)) return null;
+  if (preferred.price <= budget) return preferred;
+  return boxes.filter(box => box.price <= budget && box.price < preferred.price).sort((a,b) => b.price-a.price)[0] || null;
+}
+function renderConcierge() {
+  const result = $('conciergeResult');
+  if (!result || !$('occasion') || !$('conciergeBudget')) return;
+  const occasion = $('occasion').value;
+  const box = recommendBox(occasion, Number($('conciergeBudget').value));
+  result.innerHTML = box ? '<h3>'+escapeHTML(itemName(box))+' · '+won(box.price)+'</h3><p>'+t(box.id===occasion?'conciergeMatch':'conciergeAlternative')+'</p><p>'+escapeHTML(itemDescription(box))+'</p><button type="button" class="button dark" data-add="'+box.id+'">'+t('chooseBox')+'</button>' : '<p>'+t('conciergeEmpty')+'</p><a href="#pantry">'+t('heroSecondary')+'</a>';
+}
 function translate() {
   document.querySelectorAll("#district [data-en]").forEach(element => {
     if (element.tagName === "OPTGROUP") element.label = element.dataset[lang];
@@ -647,7 +661,7 @@ function translate() {
   $('recipient').placeholder = lang === 'ko' ? '예: 김데모' : 'e.g. Kim Demo';
   document.querySelector('.filters').setAttribute('aria-label', lang === 'ko' ? '제품 카테고리' : 'Product categories');
   $('boxGrid').innerHTML = boxes.map(cardMarkup).join('');
-  renderProducts(); renderCart();
+  renderProducts(); renderCart(); renderConcierge();
   if (detailId) renderDetail(detailId);
   if ($('checkoutDialog').open) { renderOrder(); if (shippingDetails) renderShippingSummary(); }
   $('newsletterMsg').textContent = '';
@@ -793,6 +807,7 @@ document.addEventListener('click', event => {
   const filterButton = event.target.closest('[data-filter]');
   if (filterButton) { filter = filterButton.dataset.filter; renderProducts(); }
 });
+for (const id of ['occasion','conciergeBudget']) if ($(id)) $(id).addEventListener('change', renderConcierge);
 $('sortSelect').addEventListener('change', event => { sort = event.target.value; renderProducts(); });
 $('langBtn').addEventListener('click', () => {
   lang = lang === 'en' ? 'ko' : 'en';
