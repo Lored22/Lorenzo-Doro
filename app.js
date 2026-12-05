@@ -258,7 +258,7 @@ const copy = {
     "postcodeLabel": "Postal code",
     "postcodeHint": "Enter the 5-digit Korean postal code for the address.",
     "districtLabel": "District (gu)",
-    "districtHint": "Suggested areas are for concept evaluation only; delivery is not confirmed.",
+    "districtHint": "Select your Seoul district. Delivery coverage is not confirmed.",
     "streetLabel": "Street address and building number",
     "streetHint": "Use the road-name address, e.g. 123 Example-ro. Korean or Latin characters are accepted.",
     "unitLabel": "Apartment, building or floor (optional)",
@@ -430,7 +430,7 @@ const copy = {
     "postcodeLabel": "우편번호",
     "postcodeHint": "해당 주소의 5자리 우편번호를 입력해 주세요.",
     "districtLabel": "구",
-    "districtHint": "추천 지역은 시범 운영 검토용이며 실제 배송 가능 여부는 확정되지 않았습니다.",
+    "districtHint": "서울의 자치구를 선택해 주세요. 실제 배송 가능 여부는 확정되지 않았습니다.",
     "streetLabel": "도로명 주소 및 건물번호",
     "streetHint": "도로명과 건물번호를 입력해 주세요. 한글 또는 영문으로 입력할 수 있습니다.",
     "unitLabel": "동, 호수 또는 층 (선택)",
@@ -622,6 +622,14 @@ function translate() {
     if (element.tagName === "OPTGROUP") element.label = element.dataset[lang];
     else element.textContent = element.dataset[lang];
   });
+  const districtSelect = $("district");
+  if (districtSelect.options) {
+    const selected = districtSelect.value;
+    const options = Array.from(districtSelect.options).slice(1);
+    options.sort((a,b) => a.textContent.localeCompare(b.textContent, lang));
+    options.forEach(option => districtSelect.appendChild(option));
+    districtSelect.value = selected;
+  }
   const meta = pageMetadata[lang];
   document.documentElement.lang = lang;
   document.title = meta.title;
