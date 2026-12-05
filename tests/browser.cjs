@@ -31,6 +31,15 @@ const server = http.createServer((req,res) => {
       assert.deepEqual(hero, {file:expectedHero[width],loaded:true});
       assert.equal(await page.locator('#boxGrid .product-card').count(),3);
       assert.equal(await page.locator('#productGrid .product-card').count(),7);
+      assert.equal(await page.locator('#district option').count(),26);
+      await page.locator('#occasion').selectOption('signature');
+      await page.locator('#conciergeBudget').selectOption('30000');
+      assert.equal(await page.locator('#conciergeResult [data-add]').count(),0);
+      await page.locator('#conciergeBudget').selectOption('50000');
+      assert.equal(await page.locator('#conciergeResult [data-add]').getAttribute('data-add'),'discovery');
+      await page.locator('#conciergeBudget').selectOption('100000');
+      assert.equal(await page.locator('#conciergeResult [data-add]').getAttribute('data-add'),'signature');
+      assert.equal(await page.locator('#partners article').count(),5);
       const overflow=()=>page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
       assert.equal(await overflow(),false,`catalog overflow ${width}/${lang}`);
       if(width<=800) {
@@ -48,7 +57,7 @@ const server = http.createServer((req,res) => {
         await page.locator('#quickBag').click();
       } else await page.locator('#cartBtn').click();
       await page.locator('[data-close="cartDialog"]').first().click();
-      await page.locator('[data-add="date"]').click();
+      await page.locator('#boxGrid [data-add="date"]').click();
       assert.equal(await page.locator('#cartDialog').isVisible(),true);
       await page.locator('#checkoutBtn').click();
       await page.locator('#shippingForm button[type=submit]').click();
